@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "mythras-srd-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-29",
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "routes": [
+    {
+      "pattern": "mcp.mythras.net",
+      "custom_domain": true
+    }
+  ]
+}

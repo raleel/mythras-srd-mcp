@@ -1,0 +1,26 @@
+{
+  "name": "mythras-srd-mcp",
+  "version": "1.0.0",
+  "description": "Unofficial remote MCP server for the Mythras Imperative SRD (English) on Cloudflare Workers",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "sync": "tsx scripts/sync-srd.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.3.1",
+    "agents": "latest",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "latest",
+    "tsx": "latest",
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.0",
+    "wrangler": "latest"
+  }
+}
