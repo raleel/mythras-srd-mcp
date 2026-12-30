@@ -19,6 +19,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Ensure Linux Rollup binary is present (npm/cli#4828)
+        run: npm install --no-save @rollup/rollup-linux-x64-gnu
       - run: npm run typecheck
       - run: npm test
 
@@ -35,6 +37,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Ensure Linux Rollup binary is present (npm/cli#4828)
+        run: npm install --no-save @rollup/rollup-linux-x64-gnu
       - name: Sync English SRD from raleel/mythras-srd
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
