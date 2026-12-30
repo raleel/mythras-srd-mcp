@@ -7,8 +7,9 @@ const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
   "Access-Control-Allow-Headers":
-    "Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID",
-  "Access-Control-Expose-Headers": "Mcp-Session-Id, MCP-Protocol-Version"
+    "Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-ID, Mcp-Method, Mcp-Name",
+  "Access-Control-Expose-Headers": "Mcp-Session-Id, MCP-Protocol-Version",
+  "Access-Control-Max-Age": "86400"
 };
 
 function withCors(response: Response): Response {
@@ -38,7 +39,8 @@ const mcpHandler = createMcpHandler(() => createMythrasMcpServer(), {
     origin: "*",
     methods: "GET, POST, DELETE, OPTIONS",
     headers: CORS_HEADERS["Access-Control-Allow-Headers"],
-    exposeHeaders: CORS_HEADERS["Access-Control-Expose-Headers"]
+    exposeHeaders: CORS_HEADERS["Access-Control-Expose-Headers"],
+    maxAge: 86400
   }
 });
 

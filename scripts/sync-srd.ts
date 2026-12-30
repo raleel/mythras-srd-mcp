@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { parseChapterMarkdown, parseSidebar } from "../src/parser/markdown-parser";
 import { buildSearchIndex } from "../src/search/search-engine";
@@ -47,8 +47,24 @@ function normalizeAttribution(text: string): string {
 }
 
 async function main(): Promise<void> {
+  const force = process.argv.includes("--force");
   console.log(`Syncing English SRD from ${SOURCE_REPO} (${DEFAULT_BRANCH})...`);
   const sourceCommit = await fetchHeadCommitSha();
+
+  const generatedDir = path.resolve("src/generated");
+  const bundlePath = path.join(generatedDir, "srd-bundle.json");
+  if (!force) {
+    try {
+      const existing = JSON.parse(await readFile(bundlePath, "utf8")) as { sourceCommit?: string };
+      if (existing.sourceCommit === sourceCommit) {
+        console.log(`Already synced at commit ${sourceCommit.slice(0, 7)}; skipping (use --force to rebuild).`);
+        return;
+      }
+    } catch {
+      // Missing or unreadable existing bundle — proceed with full sync.
+    }
+  }
+
   const rawBase = `https://raw.githubusercontent.com/${SOURCE_REPO}/${sourceCommit}`;
 
   const [sidebarMd, rawLicenseMd] = await Promise.all([
@@ -89,11 +105,10 @@ async function main(): Promise<void> {
 
   const searchIndex = buildSearchIndex(sections);
 
-  const generatedDir = path.resolve("src/generated");
   await mkdir(generatedDir, { recursive: true });
 
   await writeFile(
-    path.join(generatedDir, "srd-bundle.json"),
+    bundlePath,
     `${JSON.stringify(bundle, null, 2)}\n`,
     "utf8"
   );

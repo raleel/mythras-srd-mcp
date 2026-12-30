@@ -103,7 +103,7 @@ export function buildSearchIndex(sections: SectionRecord[]): SerializedSearchInd
     ]);
 
     for (const term of terms) {
-      let list = postings[term];
+      let list = Object.hasOwn(postings, term) ? postings[term] : undefined;
       if (!list) {
         list = [];
         postings[term] = list;
@@ -218,6 +218,9 @@ export class SearchEngine {
     const scores = new Map<string, number>();
 
     for (const term of terms) {
+      if (!Object.hasOwn(this.index.postings, term)) {
+        continue;
+      }
       const postings = this.index.postings[term];
       if (!postings || postings.length === 0) {
         continue;
@@ -235,6 +238,9 @@ export class SearchEngine {
           continue;
         }
 
+        if (!Object.hasOwn(this.index.docLengths, entry.id)) {
+          continue;
+        }
         const lengths = this.index.docLengths[entry.id];
         if (!lengths) {
           continue;

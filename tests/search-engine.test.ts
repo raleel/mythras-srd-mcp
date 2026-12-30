@@ -119,6 +119,16 @@ describe("SearchEngine", () => {
     expect(engine.search("xyzzynonexistent")).toEqual([]);
   });
 
+  it("handles Object.prototype property names safely without throwing", () => {
+    const sections = [makeSection({ id: "combat/a", title: "Attack", body: "Strike a foe." })];
+    const engine = new SearchEngine(buildSearchIndex(sections), sections);
+
+    expect(() => engine.search("constructor")).not.toThrow();
+    expect(engine.search("constructor")).toEqual([]);
+    expect(engine.search("toString")).toEqual([]);
+    expect(engine.search("__proto__")).toEqual([]);
+  });
+
   it("searches synced Mythras Imperative corpus in under 5 ms", () => {
     const bundle = srdBundle as SrdBundle;
     const index = searchIndex as SerializedSearchIndex;

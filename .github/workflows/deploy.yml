@@ -57,14 +57,19 @@ jobs:
           BRANCH="sync/srd-${{ steps.changes.outputs.commit }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin "$BRANCH" || true
           git checkout -B "$BRANCH"
           git add src/generated/
           git commit -m "chore(srd): sync mythras-srd @ ${{ steps.changes.outputs.commit }}"
           git push --force-with-lease -u origin "$BRANCH"
-          gh pr create --base main --head "$BRANCH" \
-            --title "chore(srd): sync mythras-srd @ ${{ steps.changes.outputs.commit }}" \
-            --body "Automated weekly sync of the English Mythras Imperative SRD from \`raleel/mythras-srd\` (commit \`${{ steps.changes.outputs.commit }}\`)." \
-            || echo "PR may already exist for $BRANCH"
+          EXISTING_PR=$(gh pr list --base main --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -z "$EXISTING_PR" ]; then
+            gh pr create --base main --head "$BRANCH" \
+              --title "chore(srd): sync mythras-srd @ ${{ steps.changes.outputs.commit }}" \
+              --body "Automated weekly sync of the English Mythras Imperative SRD from \`raleel/mythras-srd\` (commit \`${{ steps.changes.outputs.commit }}\`)."
+          else
+            echo "PR #$EXISTING_PR already open for $BRANCH"
+          fi
 
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

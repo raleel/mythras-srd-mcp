@@ -45,6 +45,10 @@ describe("Worker HTTP endpoints", () => {
 
     expect([200, 204]).toContain(res.status);
     expect(res.headers.get("access-control-allow-origin")).toBe("*");
+    const allowHeaders = (res.headers.get("access-control-allow-headers") ?? "").toLowerCase();
+    expect(allowHeaders).toContain("mcp-method");
+    expect(allowHeaders).toContain("mcp-name");
+    expect(res.headers.get("access-control-max-age")).toBe("86400");
   });
 
   it("POST /mcp initialize and tools/list succeed from cross-origin VTT request", async () => {
