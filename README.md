@@ -75,8 +75,9 @@ npm run dev        # Run locally with Wrangler
 
 `.github/workflows/deploy.yml`:
 - **`test`**: runs `npm run typecheck` and `npm test` on PRs and pushes to `main`.
-- **`sync`**: runs weekly (and via `workflow_dispatch`), executes `npm run sync`, and opens a pull request **only** if `src/generated/` changed.
-- **`deploy`**: deploys to Cloudflare Workers on pushes to `main` using `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
+- **`sync`**: runs weekly (and via `workflow_dispatch`), executes `npm run sync`, validates the bundle, and opens a pull request **only** if `src/generated/` changed.
+
+Deployments to `https://mcp.mythras.net` are handled directly by **Cloudflare Workers Builds** on push to `main` (no `CLOUDFLARE_API_TOKEN` secret required in GitHub Actions).
 
 ## Security Note on Public CORS / Origin Handling
 
